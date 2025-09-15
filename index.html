@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📝 Formulario CRM - Clientes Potenciales</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --gray: #bdc3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 30px;
+      font-weight: 300;
+    }
+
+    /* ===== GRID DE FORMULARIO MULTICOLUMNAS ===== */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      gap: 20px;
+    }
+
+    .form-row.full-width {
+      width: 100%;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 200px;
+      margin-bottom: 15px;
+    }
+
+    /* EN PC: 4 COLUMNAS POR FILA */
+    @media (min-width: 1024px) {
+      .form-row > .form-group {
+        flex-basis: calc(25% - 20px); /* 4 columnas */
+        min-width: 200px;
+      }
+      .form-row.full-width > .form-group {
+        flex-basis: 100%;
+      }
+    }
+
+    /* EN TABLET: 2 COLUMNAS */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .form-row > .form-group {
+        flex-basis: calc(50% - 20px);
+      }
+      .form-row.full-width > .form-group {
+        flex-basis: 100%;
+      }
+    }
+
+    /* EN MÓVIL: 1 COLUMNA */
+    @media (max-width: 767px) {
+      .form-row > .form-group {
+        flex-basis: 100%;
+      }
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin-right: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-save {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .btn-clear {
+      background-color: var(--gray);
+      color: var(--dark);
+    }
+
+    .btn-search {
+      background-color: var(--secondary);
+      color: white;
+    }
+
+    .btn-edit {
+      background-color: var(--warning);
+      color: white;
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .result {
+      margin-top: 30px;
+      padding: 15px;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Color tags for status */
+    .status-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: white;
+      margin-left: 10px;
+    }
+
+    .status-agendar { background: #3498db; }
+    .status-no-interesado { background: #e74c3c; }
+    .status-enviar-email { background: #f39c12; }
+    .status-futuro { background: #95a5a6; }
+    .status-seguimiento { background: #2ecc71; }
+    .status-propuesta { background: #9b59b6; }
+    .status-cierre { background: #27ae60; }
+    .status-declinado { background: #c0392b; }
+    .status-renovacion { background: #f1c40f; }
+    .status-tramite { background: #d35400; }
+    .status-8dias { background: #e67e22; }
+    .status-15dias { background: #d35400; }
+    .status-25dias { background: #8e44ad; }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 10px;
+      width: 80%;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: black;
+    }
+
+    .search-results {
+      margin-top: 20px;
+    }
+
+    .search-results table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    .search-results th, .search-results td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .search-results th {
+      background-color: #f2f2f2;
+    }
+
+    .search-results tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .search-results tr:hover {
+      background-color: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Formulario CRM - Clientes Potenciales</h1>
+
+    <form id="clientForm">
+      <!-- FILA 1: Mes y Fecha -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="mes">Mes *</label>
+          <input type="month" id="mes" required>
+        </div>
+        <div class="form-group">
+          <label for="fecha">Fecha *</label>
+          <input type="date" id="fecha" required>
+        </div>
+      </div>
+
+      <!-- FILA 2: Fuente y Estado -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fuenteProspecto">Fuente del Prospecto *</label>
+          <select id="fuenteProspecto" required>
+            <option value="">Seleccionar...</option>
+            <option value="Asesor Externo">Asesor Externo</option>
+            <option value="Base de Datos">Base de Datos</option>
+            <option value="Evento">Evento</option>
+            <option value="Entorno">Entorno</option>
+            <option value="Publicidad">Publicidad</option>
+            <option value="Playa de ventas">Playa de ventas</option>
+            <option value="Referido">Referido</option>
+            <option value="Venta Cruzada">Venta Cruzada</option>
+            <option value="Venta en Frio">Venta en Frio</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="estadoCliente">Estado Actual del Cliente *</label>
+          <select id="estadoCliente" required>
+            <option value="">Seleccionar...</option>
+            <option value="Agendar Cta">Agendar Cta</option>
+            <option value="No Interesado">No Interesado</option>
+            <option value="Enviar e-mail">Enviar e-mail</option>
+            <option value="Contactar en el futuro">Contactar en el futuro</option>
+            <option value="En Seguimiento">En Seguimiento</option>
+            <option value="Propuesta enviada">Propuesta enviada</option>
+            <option value="Cierre Exitoso">Cierre Exitoso</option>
+            <option value="Declinado">Declinado</option>
+            <option value="Renovacion">Renovacion</option>
+            <option value="Negocio en Tramite">Negocio en Tramite</option>
+            <option value="Seguimiento en 8 días">Seguimiento en 8 días</option>
+            <option value="Seguimiento en 15 días">Seguimiento en 15 días</option>
+            <option value="Seguimiento en 25 días">Seguimiento en 25 días</option>
+          </select>
+          <span id="estadoTag" class="status-tag hidden"></span>
+        </div>
+      </div>
+
+      <!-- FILA 3: Nombre e Identificación -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombreCliente">Nombre del Cliente *</label>
+          <input type="text" id="nombreCliente" required>
+        </div>
+        <div class="form-group">
+          <label for="identificacion">Identificación *</label>
+          <input type="text" id="identificacion" required>
+        </div>
+      </div>
+
+      <!-- FILA 4: Fecha Nacimiento y Teléfono -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de Nacimiento *</label>
+          <input type="date" id="fechaNacimiento" required>
+        </div>
+        <div class="form-group">
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono">
+        </div>
+      </div>
+
+      <!-- FILA 5: Email y Dirección -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email">
+        </div>
+        <div class="form-group">
+          <label for="direccion">Dirección</label>
+          <input type="text" id="direccion">
+        </div>
+      </div>
+
+      <!-- FILA 6: Cotización y Póliza -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cotizacion">Cotización</label>
+          <input type="number" id="cotizacion" step="0.01">
+        </div>
+        <div class="form-group">
+          <label for="numeroPoliza">Número de Póliza</label>
+          <input type="text" id="numeroPoliza">
+        </div>
+      </div>
+
+      <!-- FILA 7: Prima Emitida y Comisión Pagada -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="primaEmitida">Prima Emitida</label>
+          <input type="number" id="primaEmitida" step="0.01">
+        </div>
+        <div class="form-group">
+          <label for="valorComision">Valor Comisión Pagada</label>
+          <input type="number" id="valorComision" step="0.01">
+        </div>
+      </div>
+
+      <!-- FILA 8: Quién Recibe Comisión y Financiación -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quienRecibeComision">Quién Recibe Comisión</label>
+          <input type="text" id="quienRecibeComision">
+        </div>
+        <div class="form-group">
+          <label for="financiacion">Financiación</label>
+          <select id="financiacion">
+            <option value="">Seleccionar...</option>
+            <option value="Sí">Sí</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- FILA 9: Cuotas y Valor Cuota -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="numeroCuotas">Número de Cuotas</label>
+          <input type="number" id="numeroCuotas">
+        </div>
+        <div class="form-group">
+          <label for="valorCuota">Valor Cuota</label>
+          <input type="number" id="valorCuota" step="0.01">
+        </div>
+      </div>
+
+      <!-- FILA 10: Beneficiario Oneroso -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="beneficiarioOneroso">Beneficiario Oneroso</label>
+          <input type="text" id="beneficiarioOneroso">
+        </div>
+      </div>
+
+      <!-- FILA 11: Observaciones (ancho completo) -->
+      <div class="form-row full-width">
+        <div class="form-group">
+          <label for="observaciones">Observaciones</label>
+          <textarea id="observaciones" rows="4" style="resize: vertical;"></textarea>
+        </div>
+      </div>
+
+      <!-- BOTONES -->
+      <div class="actions">
+        <button type="submit" class="btn-save">💾 Guardar Cliente</button>
+        <button type="button" class="btn-clear">🗑️ Limpiar</button>
+        <button type="button" class="btn-search" onclick="openSearchModal()">🔍 Buscar Cliente</button>
+      </div>
+    </form>
+
+    <div id="message" class="result hidden"></div>
+
+    <!-- Modal para búsqueda -->
+    <div id="searchModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeSearchModal()">&times;</span>
+        <h2>🔍 Buscar Cliente</h2>
+        <div style="margin: 20px 0;">
+          <input type="text" id="searchTerm" placeholder="Buscar por nombre o identificación..." style="width: 70%; padding: 10px; font-size: 16px;">
+          <button onclick="performSearch()" style="padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer;">Buscar</button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Inicializar fechas
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+
+      document.getElementById('fecha').value = today;
+      document.getElementById('mes').value = currentMonth;
+
+      // Actualizar etiqueta de estado cuando cambia
+      const estadoSelect = document.getElementById('estadoCliente');
+      const estadoTag = document.getElementById('estadoTag');
+
+      estadoSelect.addEventListener('change', () => {
+        estadoTag.classList.add('hidden');
+        if (estadoSelect.value) {
+          estadoTag.textContent = estadoSelect.value;
+          estadoTag.className = 'status-tag ' + 'status-' + estadoSelect.value.toLowerCase().replace(/\s+/g, '-').replace(/á|é|í|ó|ú/g, match => ({
+            'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u'
+          })[match]);
+          estadoTag.classList.remove('hidden');
+        }
+      });
+    });
+
+    // Manejar envío del formulario
+    document.getElementById('clientForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = {
+        mes: document.getElementById('mes').value,
+        fecha: document.getElementById('fecha').value,
+        fuenteProspecto: document.getElementById('fuenteProspecto').value,
+        estadoCliente: document.getElementById('estadoCliente').value,
+        nombreCliente: document.getElementById('nombreCliente').value,
+        identificacion: document.getElementById('identificacion').value,
+        fechaNacimiento: document.getElementById('fechaNacimiento').value,
+        telefono: document.getElementById('telefono').value,
+        email: document.getElementById('email').value,
+        direccion: document.getElementById('direccion').value,
+        cotizacion: document.getElementById('cotizacion').value || '',
+        numeroPoliza: document.getElementById('numeroPoliza').value || '',
+        primaEmitida: document.getElementById('primaEmitida').value || '',
+        valorComision: document.getElementById('valorComision').value || '',
+        quienRecibeComision: document.getElementById('quienRecibeComision').value || '',
+        financiacion: document.getElementById('financiacion').value,
+        numeroCuotas: document.getElementById('numeroCuotas').value || '',
+        valorCuota: document.getElementById('valorCuota').value || '',
+        beneficiarioOneroso: document.getElementById('beneficiarioOneroso').value || '',
+        observaciones: document.getElementById('observaciones').value || ''
+      };
+
+      try {
+        const response = await fetch('https://script.google.com/macros/s/AKfycbzX5wVaykJ0a_PhalYy7gSPzMyEqc3hcznXxZWiC9c9D8DgPlbk-Mr0lzQ8nCtTZhsu/exec', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showNotification('✅ Cliente guardado correctamente!', 'success');
+          this.reset();
+          document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+          document.getElementById('mes').value = new Date().toISOString().slice(0, 7);
+          document.getElementById('estadoTag').classList.add('hidden');
+        } else {
+          showNotification('❌ Error al guardar: ' + result.error, 'error');
+        }
+      } catch (err) {
+        showNotification('❌ Error de conexión. Por favor, verifica tu internet.', 'error');
+      }
+    });
+
+    // Limpiar formulario
+    document.querySelector('.btn-clear').addEventListener('click', () => {
+      document.getElementById('clientForm').reset();
+      document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+      document.getElementById('mes').value = new Date().toISOString().slice(0, 7);
+      document.getElementById('estadoTag').classList.add('hidden');
+    });
+
+    // Mostrar notificación
+    function showNotification(message, type) {
+      const msgDiv = document.getElementById('message');
+      msgDiv.textContent = message;
+      msgDiv.className = 'result ' + (type === 'success' ? 'success' : 'error');
+      msgDiv.classList.remove('hidden');
+      setTimeout(() => {
+        msgDiv.classList.add('hidden');
+      }, 5000);
+    }
+
+    // Abrir modal de búsqueda
+    function openSearchModal() {
+      document.getElementById('searchModal').style.display = 'block';
+      document.getElementById('searchResults').innerHTML = '';
+    }
+
+    // Cerrar modal
+    function closeSearchModal() {
+      document.getElementById('searchModal').style.display = 'none';
+    }
+
+    // Realizar búsqueda
+    async function performSearch() {
+      const term = document.getElementById('searchTerm').value.trim();
+      if (!term) return alert('Ingresa un nombre o identificación para buscar.');
+
+      try {
+        const response = await fetch(`https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec?action=search&term=${encodeURIComponent(term)}`);
+        const results = await response.json();
+
+        const resultsDiv = document.getElementById('searchResults');
+        resultsDiv.innerHTML = '';
+
+        if (results.length === 0) {
+          resultsDiv.innerHTML = '<p>No se encontraron clientes.</p>';
+          return;
+        }
+
+        const table = document.createElement('table');
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Nombre</th><th>ID</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        `;
+        const tbody = table.querySelector('tbody');
+
+        results.forEach(row => {
+          const tr = document.createElement('tr');
+          const statusClass = 'status-' + row['Estado Actual del Cliente'].toLowerCase().replace(/\s+/g, '-').replace(/á|é|í|ó|ú/g, match => ({
+            'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u'
+          })[match]);
+
+          tr.innerHTML = `
+            <td>${row.Fecha}</td>
+            <td>${row['Nombre del Cliente']}</td>
+            <td>${row.Identificacion}</td>
+            <td>
+              <span class="status-tag ${statusClass}">${row['Estado Actual del Cliente']}</span>
+            </td>
+            <td>
+              <button class="btn-edit" onclick="editClient('${encodeURIComponent(JSON.stringify(row))}')">✏️ Editar</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        resultsDiv.appendChild(table);
+
+      } catch (err) {
+        resultsDiv.innerHTML = `<p style="color: red;">Error al conectar con el servidor.</p>`;
+      }
+    }
+
+    // Editar cliente (abre el formulario con datos)
+    function editClient(jsonRow) {
+      const row = JSON.parse(decodeURIComponent(jsonRow));
+
+      document.getElementById('mes').value = row.Mes || '';
+      document.getElementById('fecha').value = row.Fecha || '';
+      document.getElementById('fuenteProspecto').value = row['Fuente Prospecto'] || '';
+      document.getElementById('estadoCliente').value = row['Estado Actual del Cliente'] || '';
+      document.getElementById('nombreCliente').value = row['Nombre del Cliente'] || '';
+      document.getElementById('identificacion').value = row.Identificacion || '';
+      document.getElementById('fechaNacimiento').value = row['Fecha de Nacimiento'] || '';
+      document.getElementById('telefono').value = row.Telefono || '';
+      document.getElementById('email').value = row['E-mail'] || '';
+      document.getElementById('direccion').value = row.Direccion || '';
+      document.getElementById('cotizacion').value = row.Cotizacion || '';
+      document.getElementById('numeroPoliza').value = row['Numero de Poliza'] || '';
+      document.getElementById('primaEmitida').value = row['Prima Emitida'] || '';
+      document.getElementById('valorComision').value = row['Valor Comision Pagada'] || '';
+      document.getElementById('quienRecibeComision').value = row['Quien Recibe Comision'] || '';
+      document.getElementById('financiacion').value = row.Financiacion || '';
+      document.getElementById('numeroCuotas').value = row['Numero de Cuotas'] || '';
+      document.getElementById('valorCuota').value = row['Valor Cuota'] || '';
+      document.getElementById('beneficiarioOneroso').value = row['Beneficiario Oneroso'] || '';
+      document.getElementById('observaciones').value = row.Observaciones || '';
+
+      // Mostrar tag de estado
+      const estadoTag = document.getElementById('estadoTag');
+      estadoTag.textContent = row['Estado Actual del Cliente'];
+      estadoTag.className = 'status-tag ' + 'status-' + row['Estado Actual del Cliente'].toLowerCase().replace(/\s+/g, '-').replace(/á|é|í|ó|ú/g, match => ({
+        'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u'
+      })[match]);
+      estadoTag.classList.remove('hidden');
+
+      // Cambiar botón de guardar por actualizar
+      const saveBtn = document.querySelector('.btn-save');
+      saveBtn.textContent = '🔄 Actualizar Cliente';
+      saveBtn.removeEventListener('click', () => {});
+      saveBtn.addEventListener('click', async () => {
+        const updatedData = {
+          ...row,
+          Mes: document.getElementById('mes').value,
+          Fecha: document.getElementById('fecha').value,
+          'Fuente Prospecto': document.getElementById('fuenteProspecto').value,
+          'Estado Actual del Cliente': document.getElementById('estadoCliente').value,
+          'Nombre del Cliente': document.getElementById('nombreCliente').value,
+          Identificacion: document.getElementById('identificacion').value,
+          'Fecha de Nacimiento': document.getElementById('fechaNacimiento').value,
+          Telefono: document.getElementById('telefono').value,
+          'E-mail': document.getElementById('email').value,
+          Direccion: document.getElementById('direccion').value,
+          Cotizacion: document.getElementById('cotizacion').value || '',
+          'Numero de Poliza': document.getElementById('numeroPoliza').value || '',
+          'Prima Emitida': document.getElementById('primaEmitida').value || '',
+          'Valor Comision Pagada': document.getElementById('valorComision').value || '',
+          'Quien Recibe Comision': document.getElementById('quienRecibeComision').value || '',
+          Financiacion: document.getElementById('financiacion').value,
+          'Numero de Cuotas': document.getElementById('numeroCuotas').value || '',
+          'Valor Cuota': document.getElementById('valorCuota').value || '',
+          'Beneficiario Oneroso': document.getElementById('beneficiarioOneroso').value || '',
+          Observaciones: document.getElementById('observaciones').value || ''
+        };
+
+        try {
+          const resp = await fetch('https://script.google.com/macros/s/AKfycbzX5wVaykJ0a_PhalYy7gSPzMyEqc3hcznXxZWiC9c9D8DgPlbk-Mr0lzQ8nCtTZhsu/exec', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedData)
+          });
+          const res = await resp.json();
+          if (res.success) {
+            showNotification('✅ Cliente actualizado correctamente!', 'success');
+            saveBtn.textContent = '💾 Guardar Cliente';
+            saveBtn.removeEventListener('click', () => {});
+            document.getElementById('clientForm').reset();
+            document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+            document.getElementById('mes').value = new Date().toISOString().slice(0, 7);
+            document.getElementById('estadoTag').classList.add('hidden');
+            closeSearchModal();
+          } else {
+            showNotification('❌ Error al actualizar: ' + res.error, 'error');
+          }
+        } catch (err) {
+          showNotification('❌ Error de conexión.', 'error');
+        }
+      });
+    }
+
+    // Cerrar modal al hacer clic fuera
+    window.onclick = function(event) {
+      const modal = document.getElementById('searchModal');
+      if (event.target == modal) {
+        closeSearchModal();
+      }
+    };
+  </script>
+</body>
+</html>
